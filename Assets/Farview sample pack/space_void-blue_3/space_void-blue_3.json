@@ -1,0 +1,109 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "space_void-blue_3",
+  "biome": "space",
+  "mood": "void-blue",
+  "code": "FV1-eyJiaW9tZSI6InNwYWNlIiwibW9vZCI6InZvaWQtYmx1ZSIsInNlZWQiOjN9",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_void.png",
+      "id": "void",
+      "name": "The dark",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.02,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    },
+    {
+      "file": "layers/01_stars-far.png",
+      "id": "stars-far",
+      "name": "Far stars",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.06,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0,
+      "anim": {
+        "file": "layers/01_stars-far_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/02_nebula.png",
+      "id": "nebula",
+      "name": "Nebula",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.12,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    },
+    {
+      "file": "layers/03_stars.png",
+      "id": "stars",
+      "name": "Stars",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.2,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0,
+      "anim": {
+        "file": "layers/03_stars_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/04_nebula-near.png",
+      "id": "nebula-near",
+      "name": "Bright gas",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.3,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    },
+    {
+      "file": "layers/05_planets.png",
+      "id": "planets",
+      "name": "Planets",
+      "width": 640,
+      "height": 360,
+      "scroll": 0.5,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    },
+    {
+      "file": "layers/06_dust.png",
+      "id": "dust",
+      "name": "Dust",
+      "width": 640,
+      "height": 360,
+      "scroll": 1,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    }
+  ],
+  "top": true
+}

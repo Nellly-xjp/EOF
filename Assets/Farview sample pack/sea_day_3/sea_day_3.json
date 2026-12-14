@@ -1,0 +1,73 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "sea_day_3",
+  "biome": "sea",
+  "mood": "day",
+  "code": "FV1-eyJiaW9tZSI6InNlYSIsInNlZWQiOjMsIm1vb2QiOiJkYXkifQ",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_water.png",
+      "id": "water",
+      "name": "Water",
+      "width": 640,
+      "height": 360,
+      "scroll": 1,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0,
+      "anim": {
+        "file": "layers/00_water_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/01_isles.png",
+      "id": "isles",
+      "name": "Islands",
+      "width": 640,
+      "height": 360,
+      "scroll": 1,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0
+    },
+    {
+      "file": "layers/02_foam.png",
+      "id": "foam",
+      "name": "Whitecaps",
+      "width": 640,
+      "height": 360,
+      "scroll": 1,
+      "autoscroll": 0,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 0,
+      "anim": {
+        "file": "layers/02_foam_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/03_cloud-low.png",
+      "id": "cloud-low",
+      "name": "Low cloud",
+      "width": 640,
+      "height": 360,
+      "scroll": 1.35,
+      "autoscroll": 4,
+      "repeat": true,
+      "repeatY": true,
+      "autoscrollY": 1.5
+    }
+  ],
+  "top": true
+}

@@ -1,0 +1,104 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "ocean_dusk_2",
+  "biome": "ocean",
+  "mood": "dusk",
+  "code": "FV1-eyJiaW9tZSI6Im9jZWFuIiwibW9vZCI6ImR1c2siLCJzZWVkIjoyfQ",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_sky.png",
+      "id": "sky",
+      "name": "Sky",
+      "width": 320,
+      "height": 180,
+      "scroll": 0,
+      "autoscroll": 0,
+      "repeat": false,
+      "anim": {
+        "file": "layers/00_sky_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/01_clouds-far.png",
+      "id": "clouds-far",
+      "name": "Far clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.02,
+      "autoscroll": 1.5,
+      "repeat": true
+    },
+    {
+      "file": "layers/02_clouds.png",
+      "id": "clouds",
+      "name": "Clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.04,
+      "autoscroll": 3,
+      "repeat": true
+    },
+    {
+      "file": "layers/03_sea.png",
+      "id": "sea",
+      "name": "Sea",
+      "width": 640,
+      "height": 180,
+      "scroll": 0,
+      "autoscroll": 0,
+      "repeat": true,
+      "anim": {
+        "file": "layers/03_sea_anim.png",
+        "frames": 6,
+        "fps": 6
+      }
+    },
+    {
+      "file": "layers/04_isle-far.png",
+      "id": "isle-far",
+      "name": "Far islands",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.08,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/05_isle-mid.png",
+      "id": "isle-mid",
+      "name": "Islands",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.277,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/06_isle-near.png",
+      "id": "isle-near",
+      "name": "Near island",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.564,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/07_beach.png",
+      "id": "beach",
+      "name": "Beach",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.9,
+      "autoscroll": 0,
+      "repeat": true
+    }
+  ]
+}

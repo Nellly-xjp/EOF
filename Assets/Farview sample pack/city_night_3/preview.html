@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>city_night_3 preview</title>
+<style>html,body{margin:0;height:100%;background:#14171c;display:grid;place-items:center}canvas{image-rendering:pixelated;image-rendering:crisp-edges;max-width:100vw}</style>
+</head><body><canvas id="c"></canvas><script>
+var META={"view":{"width":320,"height":180},"top":false,"scale":1,"layers":[{"file":"layers/00_sky_anim.png","n":6,"fps":6,"scroll":0,"autoscroll":0,"autoscrollY":0,"width":320,"height":180},{"file":"layers/01_clouds-far.png","n":1,"fps":0,"scroll":0.02,"autoscroll":1.5,"autoscrollY":0,"width":640,"height":180},{"file":"layers/02_clouds.png","n":1,"fps":0,"scroll":0.04,"autoscroll":3,"autoscrollY":0,"width":640,"height":180},{"file":"layers/03_hills.png","n":1,"fps":0,"scroll":0.08,"autoscroll":0,"autoscrollY":0,"width":640,"height":180},{"file":"layers/04_sky-far_anim.png","n":6,"fps":6,"scroll":0.215,"autoscroll":0,"autoscrollY":0,"width":640,"height":180},{"file":"layers/05_sky-mid_anim.png","n":6,"fps":6,"scroll":0.413,"autoscroll":0,"autoscrollY":0,"width":640,"height":180},{"file":"layers/06_sky-near_anim.png","n":6,"fps":6,"scroll":0.644,"autoscroll":0,"autoscrollY":0,"width":640,"height":180},{"file":"layers/07_roofs_anim.png","n":6,"fps":6,"scroll":0.9,"autoscroll":0,"autoscrollY":0,"width":640,"height":180}]};
+/* drawn at the screen's own pixels (Z per art pixel) so that layers glide; an engine with pixel snapping on would step instead */
+var c=document.getElementById("c"),g=c.getContext("2d"),W=META.view.width,H=META.view.height;
+var z=Math.max(1,Math.floor(Math.min(innerWidth/W,innerHeight/H))),Z=Math.max(1,Math.round(z*(window.devicePixelRatio||1)));c.width=W*Z;c.height=H*Z;c.style.width=W*z+"px";
+var imgs=META.layers.map(function(l){var i=new Image();i.src=l.file;return i});var t0=performance.now();
+(function frame(now){var t=(now-t0)/1000,cam=t*40*META.scale;g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);
+META.layers.forEach(function(l,k){var im=imgs[k];if(!im.complete||!im.naturalWidth)return;
+var wide=l.width*Z,tall=l.height*Z,ox=((Math.round((cam*l.scroll+t*l.autoscroll)*Z)%wide)+wide)%wide,f=l.n>1?Math.floor(t*l.fps)%l.n:0;
+/* seen from above the camera drifts down the map as well, and every layer repeats both ways */
+var oy=META.top?((Math.round((-cam*0.6*l.scroll+t*l.autoscrollY)*Z)%tall)+tall)%tall:0;
+for(var y=-oy;y<(META.top?c.height:1);y+=tall)for(var x=-ox;x<c.width;x+=wide)g.drawImage(im,0,f*l.height,l.width,l.height,x,y,wide,tall)});
+requestAnimationFrame(frame)})(t0);
+</script></body></html>

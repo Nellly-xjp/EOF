@@ -1,0 +1,53 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://backdrops/sea_day_3/layers/00_water_anim.png" id="1_water"]
+[ext_resource type="Texture2D" path="res://backdrops/sea_day_3/layers/01_isles.png" id="2_isles"]
+[ext_resource type="Texture2D" path="res://backdrops/sea_day_3/layers/02_foam_anim.png" id="3_foam"]
+[ext_resource type="Texture2D" path="res://backdrops/sea_day_3/layers/03_cloud-low.png" id="4_cloudlow"]
+[ext_resource type="Script" path="res://backdrops/sea_day_3/godot/farview_anim.gd" id="anim"]
+
+[node name="SeaDay3" type="Node2D"]
+texture_filter = 1
+
+[node name="Water" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1, 1)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Water"]
+texture = ExtResource("1_water")
+centered = false
+vframes = 6
+script = ExtResource("anim")
+fps = 6.0
+
+[node name="Islands" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1, 1)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Islands"]
+texture = ExtResource("2_isles")
+centered = false
+
+[node name="Whitecaps" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1, 1)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Whitecaps"]
+texture = ExtResource("3_foam")
+centered = false
+vframes = 6
+script = ExtResource("anim")
+fps = 6.0
+
+[node name="LowCloud" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1.35, 1.35)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+autoscroll = Vector2(-4, -1.5)
+
+[node name="Sprite" type="Sprite2D" parent="LowCloud"]
+texture = ExtResource("4_cloudlow")
+centered = false

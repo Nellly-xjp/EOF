@@ -1,0 +1,24 @@
+Eight pixel-art parallax backdrops made with Farview 1.7.3:
+six in side view and two seen from above for top-down games.
+
+Side view:  alpine_golden_5, city_night_3, ocean_dusk_2, frozen_dusk_8,
+            underwater_reef_11, autumn_golden_7
+From above: sea_day_3, space_void-blue_3 (these tile in all four directions)
+
+Each folder holds one backdrop: a transparent PNG per layer, a flat PNG,
+a JSON file with the scroll speed of every layer, a ready Godot 4 scene,
+a Unity script and a preview page you can open in a browser. Layers that
+move (water, stars, city windows) also come as six-frame sprite sheets,
+the files ending in _anim.png. Each folder's README.txt has the details.
+
+Unity: every folder carries the same FarviewLayer.cs. Keep one copy in
+your project; two copies will not compile.
+
+LICENCE
+Free to use in any game or project, including commercial ones.
+No credit needed. Please do not resell or re-upload the files on their
+own as an asset pack.
+
+Farview makes an endless supply of these: twenty-one biomes, side view
+and from above, any size, your own palette, your own layers and sprites.
+https://aromo99.itch.io/farview

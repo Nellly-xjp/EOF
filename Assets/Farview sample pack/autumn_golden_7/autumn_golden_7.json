@@ -1,0 +1,104 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "autumn_golden_7",
+  "biome": "autumn",
+  "mood": "golden",
+  "code": "FV1-eyJiaW9tZSI6ImF1dHVtbiIsIm1vb2QiOiJnb2xkZW4iLCJzZWVkIjo3fQ",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_sky.png",
+      "id": "sky",
+      "name": "Sky",
+      "width": 320,
+      "height": 180,
+      "scroll": 0,
+      "autoscroll": 0,
+      "repeat": false
+    },
+    {
+      "file": "layers/01_clouds-far.png",
+      "id": "clouds-far",
+      "name": "Far clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.02,
+      "autoscroll": 1.5,
+      "repeat": true
+    },
+    {
+      "file": "layers/02_clouds.png",
+      "id": "clouds",
+      "name": "Clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.04,
+      "autoscroll": 3,
+      "repeat": true
+    },
+    {
+      "file": "layers/03_ridge-far.png",
+      "id": "ridge-far",
+      "name": "Far ridge",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.08,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/04_trees-far.png",
+      "id": "trees-far",
+      "name": "Far treeline",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.181,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/05_trees-mid.png",
+      "id": "trees-mid",
+      "name": "Canopy",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.329,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/06_trees-near.png",
+      "id": "trees-near",
+      "name": "Near treeline",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.502,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/07_floor.png",
+      "id": "floor",
+      "name": "Forest floor",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.694,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/08_fore.png",
+      "id": "fore",
+      "name": "Undergrowth",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.9,
+      "autoscroll": 0,
+      "repeat": true
+    }
+  ]
+}

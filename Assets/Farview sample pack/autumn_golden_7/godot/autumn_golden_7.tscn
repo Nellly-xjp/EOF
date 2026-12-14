@@ -1,0 +1,97 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/00_sky.png" id="1_sky"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/01_clouds-far.png" id="2_cloudsfar"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/02_clouds.png" id="3_clouds"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/03_ridge-far.png" id="4_ridgefar"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/04_trees-far.png" id="5_treesfar"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/05_trees-mid.png" id="6_treesmid"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/06_trees-near.png" id="7_treesnear"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/07_floor.png" id="8_floor"]
+[ext_resource type="Texture2D" path="res://backdrops/autumn_golden_7/layers/08_fore.png" id="9_fore"]
+
+[node name="AutumnGolden7" type="Node2D"]
+texture_filter = 1
+
+[node name="Sky" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Sky"]
+texture = ExtResource("1_sky")
+centered = false
+
+[node name="FarClouds" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.02, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+autoscroll = Vector2(-1.5, 0)
+
+[node name="Sprite" type="Sprite2D" parent="FarClouds"]
+texture = ExtResource("2_cloudsfar")
+centered = false
+
+[node name="Clouds" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.04, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+autoscroll = Vector2(-3, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Clouds"]
+texture = ExtResource("3_clouds")
+centered = false
+
+[node name="FarRidge" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.08, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="FarRidge"]
+texture = ExtResource("4_ridgefar")
+centered = false
+
+[node name="FarTreeline" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.181, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="FarTreeline"]
+texture = ExtResource("5_treesfar")
+centered = false
+
+[node name="Canopy" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.329, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Canopy"]
+texture = ExtResource("6_treesmid")
+centered = false
+
+[node name="NearTreeline" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.502, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="NearTreeline"]
+texture = ExtResource("7_treesnear")
+centered = false
+
+[node name="ForestFloor" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.694, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="ForestFloor"]
+texture = ExtResource("8_floor")
+centered = false
+
+[node name="Undergrowth" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.9, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Undergrowth"]
+texture = ExtResource("9_fore")
+centered = false

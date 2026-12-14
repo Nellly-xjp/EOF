@@ -1,0 +1,74 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "underwater_reef_11",
+  "biome": "underwater",
+  "mood": "reef",
+  "code": "FV1-eyJiaW9tZSI6InVuZGVyd2F0ZXIiLCJtb29kIjoicmVlZiIsInNlZWQiOjExfQ",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_sky.png",
+      "id": "sky",
+      "name": "Sky",
+      "width": 320,
+      "height": 180,
+      "scroll": 0,
+      "autoscroll": 0,
+      "repeat": false
+    },
+    {
+      "file": "layers/01_ridge-far.png",
+      "id": "ridge-far",
+      "name": "Far ridge",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.08,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/02_kelp-far.png",
+      "id": "kelp-far",
+      "name": "Kelp forest",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.277,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/03_reef.png",
+      "id": "reef",
+      "name": "Reef",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.564,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/04_fore.png",
+      "id": "fore",
+      "name": "Foreground",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.9,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/05_bubbles.png",
+      "id": "bubbles",
+      "name": "Bubbles",
+      "width": 640,
+      "height": 180,
+      "scroll": 1.1,
+      "autoscroll": 6,
+      "repeat": true
+    }
+  ]
+}

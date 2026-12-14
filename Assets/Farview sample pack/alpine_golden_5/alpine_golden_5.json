@@ -1,0 +1,104 @@
+{
+  "generator": "Farview 1.7.3",
+  "name": "alpine_golden_5",
+  "biome": "alpine",
+  "mood": "golden",
+  "code": "FV1-eyJtb29kIjoiZ29sZGVuIiwic2VlZCI6NSwiYmlvbWUiOiJhbHBpbmUifQ",
+  "view": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "layers": [
+    {
+      "file": "layers/00_sky.png",
+      "id": "sky",
+      "name": "Sky",
+      "width": 320,
+      "height": 180,
+      "scroll": 0,
+      "autoscroll": 0,
+      "repeat": false
+    },
+    {
+      "file": "layers/01_clouds-far.png",
+      "id": "clouds-far",
+      "name": "Far clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.02,
+      "autoscroll": 1.5,
+      "repeat": true
+    },
+    {
+      "file": "layers/02_clouds.png",
+      "id": "clouds",
+      "name": "Clouds",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.04,
+      "autoscroll": 3,
+      "repeat": true
+    },
+    {
+      "file": "layers/03_peaks-far.png",
+      "id": "peaks-far",
+      "name": "Far peaks",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.08,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/04_peaks-near.png",
+      "id": "peaks-near",
+      "name": "Near peaks",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.181,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/05_pines-far.png",
+      "id": "pines-far",
+      "name": "Far pines",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.329,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/06_pines-mid.png",
+      "id": "pines-mid",
+      "name": "Pine ridge",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.502,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/07_meadow.png",
+      "id": "meadow",
+      "name": "Meadow",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.694,
+      "autoscroll": 0,
+      "repeat": true
+    },
+    {
+      "file": "layers/08_fore.png",
+      "id": "fore",
+      "name": "Foreground",
+      "width": 640,
+      "height": 180,
+      "scroll": 0.9,
+      "autoscroll": 0,
+      "repeat": true
+    }
+  ]
+}

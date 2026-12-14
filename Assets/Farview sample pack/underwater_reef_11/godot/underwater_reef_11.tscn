@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/00_sky.png" id="1_sky"]
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/01_ridge-far.png" id="2_ridgefar"]
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/02_kelp-far.png" id="3_kelpfar"]
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/03_reef.png" id="4_reef"]
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/04_fore.png" id="5_fore"]
+[ext_resource type="Texture2D" path="res://backdrops/underwater_reef_11/layers/05_bubbles.png" id="6_bubbles"]
+
+[node name="UnderwaterReef11" type="Node2D"]
+texture_filter = 1
+
+[node name="Sky" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Sky"]
+texture = ExtResource("1_sky")
+centered = false
+
+[node name="FarRidge" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.08, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="FarRidge"]
+texture = ExtResource("2_ridgefar")
+centered = false
+
+[node name="KelpForest" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.277, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="KelpForest"]
+texture = ExtResource("3_kelpfar")
+centered = false
+
+[node name="Reef" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.564, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Reef"]
+texture = ExtResource("4_reef")
+centered = false
+
+[node name="Foreground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.9, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Foreground"]
+texture = ExtResource("5_fore")
+centered = false
+
+[node name="Bubbles" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1.1, 0)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+autoscroll = Vector2(-6, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Bubbles"]
+texture = ExtResource("6_bubbles")
+centered = false

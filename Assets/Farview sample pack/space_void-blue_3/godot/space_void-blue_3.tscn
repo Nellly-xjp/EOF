@@ -1,0 +1,82 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/00_void.png" id="1_void"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/01_stars-far_anim.png" id="2_starsfar"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/02_nebula.png" id="3_nebula"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/03_stars_anim.png" id="4_stars"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/04_nebula-near.png" id="5_nebulanear"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/05_planets.png" id="6_planets"]
+[ext_resource type="Texture2D" path="res://backdrops/space_void-blue_3/layers/06_dust.png" id="7_dust"]
+[ext_resource type="Script" path="res://backdrops/space_void-blue_3/godot/farview_anim.gd" id="anim"]
+
+[node name="SpaceVoidBlue3" type="Node2D"]
+texture_filter = 1
+
+[node name="TheDark" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.02, 0.02)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="TheDark"]
+texture = ExtResource("1_void")
+centered = false
+
+[node name="FarStars" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.06, 0.06)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="FarStars"]
+texture = ExtResource("2_starsfar")
+centered = false
+vframes = 6
+script = ExtResource("anim")
+fps = 6.0
+
+[node name="Nebula" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.12, 0.12)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Nebula"]
+texture = ExtResource("3_nebula")
+centered = false
+
+[node name="Stars" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.2, 0.2)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Stars"]
+texture = ExtResource("4_stars")
+centered = false
+vframes = 6
+script = ExtResource("anim")
+fps = 6.0
+
+[node name="BrightGas" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.3, 0.3)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="BrightGas"]
+texture = ExtResource("5_nebulanear")
+centered = false
+
+[node name="Planets" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 0.5)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Planets"]
+texture = ExtResource("6_planets")
+centered = false
+
+[node name="Dust" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1, 1)
+repeat_size = Vector2(640, 360)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Dust"]
+texture = ExtResource("7_dust")
+centered = false
