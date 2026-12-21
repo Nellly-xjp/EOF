@@ -9,7 +9,10 @@ public class MainMenu : MonoBehaviour
     {
         SceneManager.LoadScene("SampleScene"); // назва вашої ігрової сцени
     }
-
+    public void OpenMicrophoneCalibration()
+    {
+        SceneManager.LoadScene("Microphone");
+    }
     public void QuitGame()
     {
         Application.Quit();

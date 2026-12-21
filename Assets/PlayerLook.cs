@@ -43,6 +43,11 @@ public class PlayerLook : MonoBehaviour
     public float stopDistance = 0.25f;
 
     [Header("Пороги гучності голосу (налаштування гравця)")]
+    [Range(0f, 0.1f)]
+    public float noiseGate = 0.008f;          // Шумоподавлення (ігнорує шум ноута)
+    [Range(1f, 50f)]
+    public float micSensitivity = 25f;        // Чутливість мікрофона
+
     [Range(0.001f, 0.1f)]
     public float minVolumeThreshold = 0.012f;
     [Range(0.001f, 0.05f)]
@@ -93,7 +98,22 @@ public class PlayerLook : MonoBehaviour
     {
         if (Microphone.devices.Length > 0)
         {
-            micDevice = Microphone.devices[0];
+            string savedMic = PlayerPrefs.GetString("SelectedMic", Microphone.devices[0]);
+            bool found = false;
+
+            foreach (string device in Microphone.devices)
+            {
+                if (device == savedMic)
+                {
+                    micDevice = savedMic;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+                micDevice = Microphone.devices[0];
+
             micClip = Microphone.Start(micDevice, true, 10, 44100);
         }
     }
@@ -141,8 +161,10 @@ public class PlayerLook : MonoBehaviour
             facingRight = diffX > 0;
         }
 
-        // 2. Зчитування голосу
-        currentLoudness = GetMicLoudness();
+        // 2. Зчитування голосу з урахуванням чутливості та Noise Gate
+        float rawLoudness = GetMicLoudness() * (micSensitivity / 25f);
+        currentLoudness = rawLoudness < noiseGate ? 0f : rawLoudness;
+
         if (smoothedNoiseFloor == 0f) smoothedNoiseFloor = currentLoudness;
 
         float volumeSpike = currentLoudness - smoothedNoiseFloor;
@@ -304,38 +326,63 @@ public class PlayerLook : MonoBehaviour
         spriteRenderer.sprite = activeAnimation[currentFrame];
     }
 
+    public void SetNoiseGate(float value)
+    {
+        noiseGate = value;
+        PlayerPrefs.SetFloat("VoiceNoiseGate", value);
+        PlayerPrefs.Save();
+    }
+
+    public void SetSensitivity(float value)
+    {
+        micSensitivity = value;
+        PlayerPrefs.SetFloat("VoiceSensitivity", value);
+        PlayerPrefs.Save();
+    }
+
     public void SetThreshold(float value)
     {
         minVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceThreshold", value);
+        PlayerPrefs.Save();
     }
 
     public void SetSharpSoundDelta(float value)
     {
         sharpSoundDelta = value;
         PlayerPrefs.SetFloat("VoiceSharpDelta", value);
+        PlayerPrefs.Save();
     }
 
     public void SetRunThreshold(float value)
     {
         runVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceRunThreshold", value);
+        PlayerPrefs.Save();
     }
 
     public void SetJumpThreshold(float value)
     {
         jumpVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceJumpThreshold", value);
+        PlayerPrefs.Save();
     }
 
     public void SetMaxJumpVolume(float value)
     {
         maxJumpVolume = value;
         PlayerPrefs.SetFloat("VoiceMaxJumpVolume", value);
+        PlayerPrefs.Save();
     }
 
     public void LoadVoiceSettings()
     {
+        if (PlayerPrefs.HasKey("VoiceNoiseGate"))
+            noiseGate = PlayerPrefs.GetFloat("VoiceNoiseGate");
+
+        if (PlayerPrefs.HasKey("VoiceSensitivity"))
+            micSensitivity = PlayerPrefs.GetFloat("VoiceSensitivity");
+
         if (PlayerPrefs.HasKey("VoiceThreshold"))
             minVolumeThreshold = PlayerPrefs.GetFloat("VoiceThreshold");
 
@@ -354,7 +401,7 @@ public class PlayerLook : MonoBehaviour
 
     void OnDestroy()
     {
-        if (Microphone.IsRecording(micDevice))
+        if (!string.IsNullOrEmpty(micDevice) && Microphone.IsRecording(micDevice))
             Microphone.End(micDevice);
     }
 }

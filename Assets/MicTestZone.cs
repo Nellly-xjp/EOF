@@ -1,14 +1,27 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
+using System.Collections.Generic;
 
 public class MicTestZone : MonoBehaviour
 {
+    [Header("Спрайти кнопки TEST / STOP")]
+    public Image testButtonImage;
+    public Sprite testButtonSprite;
+    public Sprite stopButtonSprite;
+
+    [Header("Звукова хвиля (смужки)")]
+    public RectTransform[] waveBars;
+    public float minBarHeight = 8f;
+    public float maxBarHeight = 60f;
+    public float waveSmoothSpeed = 14f;
+
     [Header("Тестовий герой всередині рамки (UI Image)")]
     public Image heroImage;
     public RectTransform heroRect;
 
-    [Header("Спрайти персонажа (перетягни ті самі, що в PlayerLook)")]
+    [Header("Спрайти персонажа")]
     public Sprite[] rightIdle;
     public Sprite[] rightWalk;
     public Sprite[] rightRun;
@@ -20,32 +33,54 @@ public class MicTestZone : MonoBehaviour
     public float runAnimSpeed = 12f;
 
     [Header("Рух в межах рамки (за мишкою)")]
-    public float minX = -150f;          // Ліва межа рамки
-    public float maxX = 150f;           // Права межа рамки
-    public float stopDistance = 15f;    // Щоб герой не тремтів біля курсора
+    public float minX = -150f;
+    public float maxX = 150f;
+    public float stopDistance = 15f;
     public float walkMoveSpeed = 70f;
     public float runMoveSpeed = 180f;
     public float jumpForce = 320f;
     public float gravity = 800f;
 
-    [Header("UI: Статус і шкала гучності")]
-    public Image liveInputBar;              // Шкала гучності (Image Type: Filled)
-    public TextMeshProUGUI volumeText;      // "VOLUME: 0.024"
-    public TextMeshProUGUI stateText;       // "CURRENT STATE: WALKING"
-    public TextMeshProUGUI testButtonText;  // Текст на кнопці TEST / STOP
+    [Header("UI: Статус, шкала гучності та вибір мікрофона")]
+    public Image liveInputBar;
+    public TMP_Dropdown micDropdown;         // Нове: вибір мікрофона
+    public TextMeshProUGUI volumeText;
+    public TextMeshProUGUI stateText;
+    public TextMeshProUGUI testButtonText;
 
-    [Header("Слайдери налаштувань (збережуться для PlayerLook)")]
+    [Header("Візуальні маркери на шкалі LiveInputBar (необов'язково)")]
+    public RectTransform noiseGateMarker;    // Тонка рисочка для Noise Gate
+    public RectTransform walkMarker;         // Для Walk
+    public RectTransform runMarker;          // Для Run
+    public RectTransform jumpMarker;         // Для Jump
+
+    [Header("Навігація (кнопка BACK)")]
+    public string menuSceneName = "MainMenu";
+    public GameObject panelToClose;          // Якщо панель просто ховається в тій самій сцені
+
+    [Header("Слайдери налаштувань (автоматично зберігаються)")]
+    public Slider noiseGateSlider;
     public Slider thresholdSlider;
     public Slider sharpDeltaSlider;
     public Slider runThresholdSlider;
     public Slider jumpThresholdSlider;
-    public Slider maxJumpVolumeSlider;
+    public Slider sensitivitySlider;
 
-    [Header("Поточні пороги")]
+    [Header("UI: Цифри біля слайдерів (ValueText)")]
+    public TextMeshProUGUI noiseGateValueText;
+    public TextMeshProUGUI thresholdValueText;
+    public TextMeshProUGUI sharpDeltaValueText;
+    public TextMeshProUGUI runValueText;
+    public TextMeshProUGUI jumpValueText;
+    public TextMeshProUGUI sensitivityValueText;
+
+    [Header("Поточні пороги (завантажуються автоматично)")]
+    public float noiseGate = 0.008f;
     public float minVolumeThreshold = 0.012f;
     public float sharpSoundDelta = 0.004f;
     public float runVolumeThreshold = 0.055f;
     public float jumpVolumeThreshold = 0.16f;
+    public float micSensitivity = 25f;
     public float maxJumpVolume = 0.55f;
 
     [Header("Перевірка в Inspector")]
@@ -54,6 +89,7 @@ public class MicTestZone : MonoBehaviour
 
     private AudioClip micClip;
     private string micDevice;
+    private bool hasMicrophone = false;
     private const int SampleWindow = 128;
 
     private float smoothedNoiseFloor;
@@ -63,35 +99,109 @@ public class MicTestZone : MonoBehaviour
     private float baseY;
     private float verticalVelocity;
     private bool isGrounded = true;
-    private int direction = 1; // 1 = вправо, -1 = вліво
+    private int direction = 1;
 
     private int currentAnimState = -1;
     private float animTimer;
     private int currentFrame;
+    private Color defaultStateTextColor = Color.white;
 
     void Start()
     {
         if (heroRect != null)
             baseY = heroRect.anchoredPosition.y;
 
+        if (stateText != null)
+            defaultStateTextColor = stateText.color;
+
         LoadVoiceSettings();
-        SyncSlidersFromValues();
-        InitMicrophone();
+        SetupSlidersAndTexts();
+        SetupMicDropdown();
+        UpdateMarkers();
         UpdateTestButtonText();
     }
 
-    void InitMicrophone()
+    // --- 1. ВИБІР ТА ПЕРЕВІРКА МІКРОФОНА ---
+    void SetupMicDropdown()
     {
-        if (Microphone.devices.Length > 0)
+        string[] devices = Microphone.devices;
+
+        if (devices.Length == 0)
         {
-            micDevice = Microphone.devices[0];
-            micClip = Microphone.Start(micDevice, true, 10, 44100);
+            hasMicrophone = false;
+            if (micDropdown != null)
+            {
+                micDropdown.ClearOptions();
+                micDropdown.AddOptions(new List<string> { "NO MICROPHONE" });
+                micDropdown.interactable = false;
+            }
+            ShowNoMicError();
+            return;
         }
+
+        hasMicrophone = true;
+        string savedMic = PlayerPrefs.GetString("SelectedMic", devices[0]);
+        int selectedIndex = 0;
+
+        List<string> options = new List<string>();
+        for (int i = 0; i < devices.Length; i++)
+        {
+            options.Add(devices[i]);
+            if (devices[i] == savedMic)
+                selectedIndex = i;
+        }
+
+        if (micDropdown != null)
+        {
+            micDropdown.onValueChanged.RemoveAllListeners();
+            micDropdown.ClearOptions();
+            micDropdown.AddOptions(options);
+            micDropdown.value = selectedIndex;
+            micDropdown.interactable = true;
+            micDropdown.onValueChanged.AddListener(OnMicSelected);
+        }
+
+        StartMicrophone(devices[selectedIndex]);
+    }
+
+    public void OnMicSelected(int index)
+    {
+        string[] devices = Microphone.devices;
+        if (index < 0 || index >= devices.Length) return;
+
+        string chosenMic = devices[index];
+        PlayerPrefs.SetString("SelectedMic", chosenMic);
+        PlayerPrefs.Save();
+        StartMicrophone(chosenMic);
+    }
+
+    void StartMicrophone(string deviceName)
+    {
+        if (!string.IsNullOrEmpty(micDevice) && Microphone.IsRecording(micDevice))
+            Microphone.End(micDevice);
+
+        micDevice = deviceName;
+        micClip = Microphone.Start(micDevice, true, 10, 44100);
+        hasMicrophone = (micClip != null);
+
+        if (hasMicrophone && stateText != null)
+            stateText.color = defaultStateTextColor;
+    }
+
+    void ShowNoMicError()
+    {
+        if (stateText != null)
+        {
+            stateText.text = "NO MICROPHONE DETECTED";
+            stateText.color = new Color(1f, 0.35f, 0.35f); // Червоний
+        }
+        if (volumeText != null)
+            volumeText.text = "VOLUME: ---";
     }
 
     float GetMicLoudness()
     {
-        if (micClip == null) return 0f;
+        if (!hasMicrophone || micClip == null) return 0f;
 
         int micPosition = Microphone.GetPosition(micDevice) - (SampleWindow + 1);
         if (micPosition < 0) return 0f;
@@ -108,8 +218,18 @@ public class MicTestZone : MonoBehaviour
 
     void Update()
     {
-        // 1. Мікрофон і шкала гучності працюють завжди
-        currentLoudness = GetMicLoudness();
+        if (!hasMicrophone)
+        {
+            ShowNoMicError();
+            UpdateAnimation(0, false);
+            UpdateWaveBars(0f);
+            return;
+        }
+
+        // 1. Отримуємо гучність, множимо на чутливість і відсікаємо шум (Noise Gate)
+        float rawLoudness = GetMicLoudness() * (micSensitivity / 25f);
+        currentLoudness = rawLoudness < noiseGate ? 0f : rawLoudness;
+
         if (smoothedNoiseFloor == 0f) smoothedNoiseFloor = currentLoudness;
 
         float volumeSpike = currentLoudness - smoothedNoiseFloor;
@@ -121,8 +241,24 @@ public class MicTestZone : MonoBehaviour
         if (sharpBurstTimer > 0f)
             sharpBurstTimer -= Time.deltaTime;
 
+        // Оновлюємо шкалу гучності з плавною зміною кольору
         if (liveInputBar != null)
-            liveInputBar.fillAmount = Mathf.Clamp01(currentLoudness / Mathf.Max(0.01f, maxJumpVolume));
+        {
+            float targetFill = Mathf.Clamp01(currentLoudness / Mathf.Max(0.01f, maxJumpVolume));
+            liveInputBar.fillAmount = Mathf.Lerp(liveInputBar.fillAmount, targetFill, Time.deltaTime * 15f);
+
+            Color targetColor;
+            if (currentLoudness >= jumpVolumeThreshold)
+                targetColor = new Color(1f, 0.25f, 0.55f);       // Неоново-малиновий (Jump)
+            else if (currentLoudness >= runVolumeThreshold)
+                targetColor = new Color(0.65f, 0.35f, 1f);       // Фіолетовий (Run — під колір героя)
+            else if (currentLoudness > minVolumeThreshold || sharpBurstTimer > 0f)
+                targetColor = new Color(0.2f, 0.85f, 1f);        // Яскраво-блакитний (Walk)
+            else
+                targetColor = new Color(0.15f, 0.65f, 0.7f);     // Спокійний бірюзовий (Idle)
+
+            liveInputBar.color = Color.Lerp(liveInputBar.color, targetColor, Time.deltaTime * 10f);
+        }
 
         if (volumeText != null)
             volumeText.text = $"VOLUME: {currentLoudness:F3}";
@@ -130,12 +266,17 @@ public class MicTestZone : MonoBehaviour
         // 2. Якщо тест не запущено — герой просто дихає (Idle)
         if (!isTesting)
         {
-            if (stateText != null) stateText.text = "CURRENT STATE: IDLE";
+            if (stateText != null)
+            {
+                stateText.text = "CURRENT STATE: IDLE";
+                stateText.color = defaultStateTextColor;
+            }
             UpdateAnimation(0, false);
+            UpdateWaveBars(0f);
             return;
         }
 
-        // 3. Визначаємо стан від голосу (як у PlayerLook)
+        // 3. Визначаємо стан від голосу
         int moveState = 0;
         float speed = 0f;
 
@@ -162,7 +303,6 @@ public class MicTestZone : MonoBehaviour
         {
             Vector2 pos = heroRect.anchoredPosition;
 
-            // Переводимо позицію мишки в локальні координати TestingZonePanel
             RectTransform panelRect = heroRect.parent as RectTransform;
             Canvas parentCanvas = heroRect.GetComponentInParent<Canvas>();
             Camera uiCamera = (parentCanvas != null && parentCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
@@ -179,25 +319,22 @@ public class MicTestZone : MonoBehaviour
 
             float diffX = localMousePos.x - pos.x;
 
-            // Повертаємо героя в бік курсора
             if (Mathf.Abs(diffX) > 5f)
             {
                 direction = diffX > 0 ? 1 : -1;
                 heroRect.localScale = new Vector3(direction, 1, 1);
             }
 
-            // Йдемо за мишкою, тільки якщо вона не впритул до героя
             if (moveState > 0 && Mathf.Abs(diffX) > stopDistance)
             {
                 pos.x += direction * speed * Time.deltaTime;
-                pos.x = Mathf.Clamp(pos.x, minX, maxX); // Не випускаємо за межі рамки
+                pos.x = Mathf.Clamp(pos.x, minX, maxX);
             }
             else if (Mathf.Abs(diffX) <= stopDistance)
             {
-                moveState = 0; // Зупиняємось, коли дійшли до курсора
+                moveState = 0;
             }
 
-            // Стрибок і гравітація
             if (!isGrounded)
             {
                 verticalVelocity -= gravity * Time.deltaTime;
@@ -217,6 +354,7 @@ public class MicTestZone : MonoBehaviour
         // 6. Оновлюємо напис стану та анімацію
         if (stateText != null)
         {
+            stateText.color = defaultStateTextColor;
             if (!isGrounded) stateText.text = "CURRENT STATE: JUMP";
             else if (moveState == 2) stateText.text = "CURRENT STATE: RUNNING";
             else if (moveState == 1) stateText.text = "CURRENT STATE: WALKING";
@@ -224,6 +362,7 @@ public class MicTestZone : MonoBehaviour
         }
 
         UpdateAnimation(moveState, !isGrounded);
+        UpdateWaveBars(currentLoudness);
     }
 
     void UpdateAnimation(int targetState, bool inAir)
@@ -270,85 +409,226 @@ public class MicTestZone : MonoBehaviour
         heroImage.sprite = activeAnim[currentFrame];
     }
 
-    // Прив'яжи до кнопки TEST (On Click)
+    // --- 2. ВІЗУАЛЬНІ МАРКЕРИ НА ШКАЛІ ---
+    void UpdateMarkers()
+    {
+        if (liveInputBar == null) return;
+        float barWidth = liveInputBar.rectTransform.rect.width;
+        float maxVol = Mathf.Max(0.01f, maxJumpVolume);
+
+        PositionMarker(noiseGateMarker, noiseGate / maxVol, barWidth);
+        PositionMarker(walkMarker, minVolumeThreshold / maxVol, barWidth);
+        PositionMarker(runMarker, runVolumeThreshold / maxVol, barWidth);
+        PositionMarker(jumpMarker, jumpVolumeThreshold / maxVol, barWidth);
+    }
+
+    void PositionMarker(RectTransform marker, float normalizedPos, float barWidth)
+    {
+        if (marker == null) return;
+        float clamped = Mathf.Clamp01(normalizedPos);
+        Vector2 pos = marker.anchoredPosition;
+        // Припускаємо, що pivot LiveInputBar = (0.5, 0.5)
+        pos.x = (clamped - 0.5f) * barWidth;
+        marker.anchoredPosition = pos;
+    }
+
+    // --- 3. КНОПКИ ---
     public void ToggleTest()
     {
         isTesting = !isTesting;
         UpdateTestButtonText();
     }
 
-    void UpdateTestButtonText()
+    // Прив'яжи до кнопки RESET (On Click)
+    public void ResetToDefaults()
     {
-        if (testButtonText != null)
-            testButtonText.text = isTesting ? "STOP" : "TEST";
+        noiseGate = 0.008f;
+        minVolumeThreshold = 0.012f;
+        sharpSoundDelta = 0.004f;
+        runVolumeThreshold = 0.055f;
+        jumpVolumeThreshold = 0.16f;
+        micSensitivity = 25f;
+
+        SaveSettings();
+        SetupSlidersAndTexts();
+        UpdateMarkers();
     }
 
-    // Методи для слайдерів (On Value Changed -> Dynamic float)
+    // Прив'яжи до кнопки BACK / APPLY (On Click)
+    public void BackToMenu()
+    {
+        SaveSettings();
+        if (panelToClose != null)
+            panelToClose.SetActive(false);
+        else if (!string.IsNullOrEmpty(menuSceneName))
+            SceneManager.LoadScene(menuSceneName);
+    }
+
+    void UpdateTestButtonText()
+    {
+        if (testButtonImage != null)
+        {
+            testButtonImage.sprite = isTesting ? stopButtonSprite : testButtonSprite;
+            testButtonImage.color = Color.white;
+        }
+        if (testButtonText != null)
+            testButtonText.text = "";
+    }
+
+    // --- 4. СЛАЙДЕРИ ТА ЗБЕРЕЖЕННЯ ---
+    void SetupSlidersAndTexts()
+    {
+        if (noiseGateSlider != null)
+        {
+            noiseGateSlider.onValueChanged.RemoveAllListeners();
+            noiseGateSlider.value = noiseGate;
+            noiseGateSlider.onValueChanged.AddListener(SetNoiseGate);
+        }
+        if (thresholdSlider != null)
+        {
+            thresholdSlider.onValueChanged.RemoveAllListeners();
+            thresholdSlider.value = minVolumeThreshold;
+            thresholdSlider.onValueChanged.AddListener(SetThreshold);
+        }
+        if (sharpDeltaSlider != null)
+        {
+            sharpDeltaSlider.onValueChanged.RemoveAllListeners();
+            sharpDeltaSlider.value = sharpSoundDelta;
+            sharpDeltaSlider.onValueChanged.AddListener(SetSharpSoundDelta);
+        }
+        if (runThresholdSlider != null)
+        {
+            runThresholdSlider.onValueChanged.RemoveAllListeners();
+            runThresholdSlider.value = runVolumeThreshold;
+            runThresholdSlider.onValueChanged.AddListener(SetRunThreshold);
+        }
+        if (jumpThresholdSlider != null)
+        {
+            jumpThresholdSlider.onValueChanged.RemoveAllListeners();
+            jumpThresholdSlider.value = jumpVolumeThreshold;
+            jumpThresholdSlider.onValueChanged.AddListener(SetJumpThreshold);
+        }
+        if (sensitivitySlider != null)
+        {
+            sensitivitySlider.onValueChanged.RemoveAllListeners();
+            sensitivitySlider.value = micSensitivity;
+            sensitivitySlider.onValueChanged.AddListener(SetSensitivity);
+        }
+
+        UpdateValueTexts();
+    }
+
+    void UpdateValueTexts()
+    {
+        if (noiseGateValueText != null) noiseGateValueText.text = noiseGate.ToString("F3");
+        if (thresholdValueText != null) thresholdValueText.text = minVolumeThreshold.ToString("F3");
+        if (sharpDeltaValueText != null) sharpDeltaValueText.text = sharpSoundDelta.ToString("F3");
+        if (runValueText != null) runValueText.text = runVolumeThreshold.ToString("F3");
+        if (jumpValueText != null) jumpValueText.text = jumpVolumeThreshold.ToString("F3");
+        if (sensitivityValueText != null) sensitivityValueText.text = micSensitivity.ToString("F1");
+    }
+
+    public void SetNoiseGate(float value)
+    {
+        noiseGate = value;
+        PlayerPrefs.SetFloat("VoiceNoiseGate", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
+        UpdateMarkers();
+    }
+
     public void SetThreshold(float value)
     {
         minVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceThreshold", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
+        UpdateMarkers();
     }
 
     public void SetSharpSoundDelta(float value)
     {
         sharpSoundDelta = value;
         PlayerPrefs.SetFloat("VoiceSharpDelta", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
     }
 
     public void SetRunThreshold(float value)
     {
         runVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceRunThreshold", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
+        UpdateMarkers();
     }
 
     public void SetJumpThreshold(float value)
     {
         jumpVolumeThreshold = value;
         PlayerPrefs.SetFloat("VoiceJumpThreshold", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
+        UpdateMarkers();
     }
 
-    public void SetMaxJumpVolume(float value)
+    public void SetSensitivity(float value)
     {
-        maxJumpVolume = value;
-        PlayerPrefs.SetFloat("VoiceMaxJumpVolume", value);
+        micSensitivity = value;
+        PlayerPrefs.SetFloat("VoiceSensitivity", value);
+        PlayerPrefs.Save();
+        UpdateValueTexts();
     }
 
     public void SaveSettings()
     {
+        PlayerPrefs.SetFloat("VoiceNoiseGate", noiseGate);
+        PlayerPrefs.SetFloat("VoiceThreshold", minVolumeThreshold);
+        PlayerPrefs.SetFloat("VoiceSharpDelta", sharpSoundDelta);
+        PlayerPrefs.SetFloat("VoiceRunThreshold", runVolumeThreshold);
+        PlayerPrefs.SetFloat("VoiceJumpThreshold", jumpVolumeThreshold);
+        PlayerPrefs.SetFloat("VoiceSensitivity", micSensitivity);
         PlayerPrefs.Save();
     }
 
     public void LoadVoiceSettings()
     {
-        if (PlayerPrefs.HasKey("VoiceThreshold"))
-            minVolumeThreshold = PlayerPrefs.GetFloat("VoiceThreshold");
-
-        if (PlayerPrefs.HasKey("VoiceSharpDelta"))
-            sharpSoundDelta = PlayerPrefs.GetFloat("VoiceSharpDelta");
-
-        if (PlayerPrefs.HasKey("VoiceRunThreshold"))
-            runVolumeThreshold = PlayerPrefs.GetFloat("VoiceRunThreshold");
-
-        if (PlayerPrefs.HasKey("VoiceJumpThreshold"))
-            jumpVolumeThreshold = PlayerPrefs.GetFloat("VoiceJumpThreshold");
-
-        if (PlayerPrefs.HasKey("VoiceMaxJumpVolume"))
-            maxJumpVolume = PlayerPrefs.GetFloat("VoiceMaxJumpVolume");
+        noiseGate = PlayerPrefs.GetFloat("VoiceNoiseGate", noiseGate);
+        minVolumeThreshold = PlayerPrefs.GetFloat("VoiceThreshold", minVolumeThreshold);
+        sharpSoundDelta = PlayerPrefs.GetFloat("VoiceSharpDelta", sharpSoundDelta);
+        runVolumeThreshold = PlayerPrefs.GetFloat("VoiceRunThreshold", runVolumeThreshold);
+        jumpVolumeThreshold = PlayerPrefs.GetFloat("VoiceJumpThreshold", jumpVolumeThreshold);
+        micSensitivity = PlayerPrefs.GetFloat("VoiceSensitivity", micSensitivity);
     }
 
-    void SyncSlidersFromValues()
-    {
-        if (thresholdSlider != null) thresholdSlider.value = minVolumeThreshold;
-        if (sharpDeltaSlider != null) sharpDeltaSlider.value = sharpSoundDelta;
-        if (runThresholdSlider != null) runThresholdSlider.value = runVolumeThreshold;
-        if (jumpThresholdSlider != null) jumpThresholdSlider.value = jumpVolumeThreshold;
-        if (maxJumpVolumeSlider != null) maxJumpVolumeSlider.value = maxJumpVolume;
-    }
+    void OnApplicationQuit() => SaveSettings();
 
     void OnDestroy()
     {
-        if (micDevice != null && Microphone.IsRecording(micDevice))
+        SaveSettings();
+        if (!string.IsNullOrEmpty(micDevice) && Microphone.IsRecording(micDevice))
             Microphone.End(micDevice);
+    }
+
+    void UpdateWaveBars(float loudness)
+    {
+        if (waveBars == null || waveBars.Length == 0) return;
+
+        float normalized = Mathf.Clamp01(loudness / Mathf.Max(0.01f, maxJumpVolume * 0.6f));
+        int center = waveBars.Length / 2;
+
+        for (int i = 0; i < waveBars.Length; i++)
+        {
+            if (waveBars[i] == null) continue;
+
+            float distFromCenter = Mathf.Abs(i - center) / (float)Mathf.Max(1, center);
+            float shapeFactor = 1f - (distFromCenter * 0.65f);
+            float waveMotion = 0.7f + 0.3f * Mathf.Sin(Time.time * 18f + i * 0.9f);
+            float targetHeight = Mathf.Lerp(minBarHeight, maxBarHeight * shapeFactor * waveMotion, normalized);
+
+            Vector2 size = waveBars[i].sizeDelta;
+            size.y = Mathf.Lerp(size.y, targetHeight, Time.deltaTime * waveSmoothSpeed);
+            waveBars[i].sizeDelta = size;
+        }
     }
 }
